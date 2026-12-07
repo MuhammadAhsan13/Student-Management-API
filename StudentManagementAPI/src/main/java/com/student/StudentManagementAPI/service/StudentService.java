@@ -1,8 +1,9 @@
 package com.student.StudentManagementAPI.service;
 
 import com.student.StudentManagementAPI.dto.StudentCreateRequestDto;
-import com.student.StudentManagementAPI.dto.StudentCreateResponseDto;
+import com.student.StudentManagementAPI.dto.StudentResponseDto;
 import com.student.StudentManagementAPI.exception.DuplicateResourceException;
+import com.student.StudentManagementAPI.exception.ResourceNotFoundException;
 import com.student.StudentManagementAPI.model.Student;
 import com.student.StudentManagementAPI.repository.StudentRepository;
 import org.springframework.stereotype.Service;
@@ -16,19 +17,31 @@ public class StudentService {
         this.studentRepository = studentRepository;
     }
 
-    public StudentCreateResponseDto createStudent(StudentCreateRequestDto student){
+    public StudentResponseDto createStudent(StudentCreateRequestDto student){
         boolean email = studentRepository.existsByEmail(student.getEmail());
         if(email){
             throw new DuplicateResourceException("Student with email " + student.getEmail() + " already exist.");
         }
         Student saved = mapDtoToEntity(student);
         studentRepository.save(saved);
-        StudentCreateResponseDto responseDto = mapEntityToDto(saved);
-        return responseDto;
+        return mapEntityToDto(saved);
+    }
+    public StudentResponseDto getStudentById(Long id){
+        Student student = studentRepository.findByIdAndDeletedFalse(id).
+                orElseThrow(() -> new ResourceNotFoundException("Student with id " + id + " is not exist"));
+        return mapEntityToDto(student);
+    }
+
+    public void softDelete(Long id){
+       Student student = studentRepository.findByIdAndDeletedFalse(id).
+               orElseThrow(() -> new ResourceNotFoundException("Student with id " + id + " does not exist"));
+       // mark student as deleted but actually not deleted in database.
+       student.setDeleted(true);
+       studentRepository.save(student);
     }
     // Map student -> Student Response DTO
-    public StudentCreateResponseDto mapEntityToDto(Student student){
-        StudentCreateResponseDto responseDto = new StudentCreateResponseDto();
+    public StudentResponseDto mapEntityToDto(Student student){
+        StudentResponseDto responseDto = new StudentResponseDto();
         responseDto.setId(student.getId());
         responseDto.setName(student.getName());
         responseDto.setEmail(student.getEmail());

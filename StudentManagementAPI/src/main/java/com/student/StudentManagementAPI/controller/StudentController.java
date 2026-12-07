@@ -1,17 +1,12 @@
 package com.student.StudentManagementAPI.controller;
 
 import com.student.StudentManagementAPI.dto.StudentCreateRequestDto;
-import com.student.StudentManagementAPI.dto.StudentCreateResponseDto;
-import com.student.StudentManagementAPI.model.Student;
+import com.student.StudentManagementAPI.dto.StudentResponseDto;
 import com.student.StudentManagementAPI.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/students")
@@ -22,9 +17,18 @@ public class StudentController {
         this.studentService = studentService;
     }
     @PostMapping
-    public ResponseEntity<StudentCreateResponseDto> createStudent(@Valid @RequestBody StudentCreateRequestDto student){
-        StudentCreateResponseDto saved = studentService.createStudent(student);
+    public ResponseEntity<StudentResponseDto> createStudent(@Valid @RequestBody StudentCreateRequestDto student){
+        StudentResponseDto saved = studentService.createStudent(student);
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);
     }
-
+    @GetMapping("/{id}")
+    public ResponseEntity<StudentResponseDto> getStudentByID(@PathVariable Long id){
+      StudentResponseDto studentResponse = studentService.getStudentById(id);
+        return ResponseEntity.ok(studentResponse);
+    }
+    @PatchMapping("/soft-delete/{id}")
+    public ResponseEntity<Void> softDelete(@PathVariable Long id){
+        studentService.softDelete(id);
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
 }
