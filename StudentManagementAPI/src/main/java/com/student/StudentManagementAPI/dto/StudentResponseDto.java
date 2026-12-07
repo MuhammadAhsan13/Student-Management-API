@@ -6,7 +6,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 @Getter
 @Setter
-public class StudentCreateResponseDto {
+public class StudentResponseDto {
     private Long id;
     private String name;
     private String email;
