@@ -9,6 +9,8 @@ import com.student.StudentManagementAPI.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 public class StudentService {
@@ -38,6 +40,22 @@ public class StudentService {
        // mark student as deleted but actually not deleted in database.
        student.setDeleted(true);
        studentRepository.save(student);
+    }
+    public List<StudentResponseDto> getAllStudent(){
+        List<StudentResponseDto> studentResponse = new ArrayList<>();
+        List<Student> students = studentRepository.findAllByDeletedFalse();
+        for(Student s : students){
+            StudentResponseDto studentDTO = mapEntityToDto(s);
+            studentResponse.add(studentDTO);
+        }
+        return studentResponse;
+    }
+
+    public void deleteStudent(Long id){
+       Student student = studentRepository.findById(id).
+                orElseThrow(() -> new ResourceNotFoundException("Student with id " + id + " does not exist"));
+       // delete student permanently from database
+       studentRepository.delete(student);
     }
     // Map student -> Student Response DTO
     public StudentResponseDto mapEntityToDto(Student student){
