@@ -2,11 +2,14 @@ package com.student.StudentManagementAPI.controller;
 
 import com.student.StudentManagementAPI.dto.StudentCreateRequestDto;
 import com.student.StudentManagementAPI.dto.StudentResponseDto;
+import com.student.StudentManagementAPI.model.Student;
 import com.student.StudentManagementAPI.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/students")
@@ -30,5 +33,15 @@ public class StudentController {
     public ResponseEntity<Void> softDelete(@PathVariable Long id){
         studentService.softDelete(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+    @GetMapping
+    public ResponseEntity<List<StudentResponseDto>> getAllStudents(){
+       List<StudentResponseDto> students = studentService.getAllStudent();
+       return ResponseEntity.ok(students);
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteStudent(@PathVariable Long id){
+        studentService.deleteStudent(id);
+       return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 }
