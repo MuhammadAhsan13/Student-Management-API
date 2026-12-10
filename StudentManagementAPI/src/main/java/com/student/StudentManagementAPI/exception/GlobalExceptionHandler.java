@@ -20,6 +20,7 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    // Handles duplicate resource exceptions and returns HTTP 409 (Conflict).
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ErrorResponseDto> handleDuplicateResourceException(
             HttpServletRequest request,
@@ -33,6 +34,7 @@ public class GlobalExceptionHandler {
         );
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(errorResponse);
     }
+    // Handles resource not found exceptions and returns HTTP 404 (Not Found).
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponseDto> handleResourceNotFoundException(
             HttpServletRequest request,
@@ -46,7 +48,7 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(errorResponse);
     }
-
+    // Handles request body validation errors and returns field-specific error messages with HTTP 400 (Bad Request).
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ValidationErrorResponseDto> handleFieldValidationException(HttpServletRequest request,
                                                                                      MethodArgumentNotValidException ex){
@@ -64,6 +66,7 @@ public class GlobalExceptionHandler {
                 );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponseDto);
     }
+    // Handles unexpected exceptions and returns HTTP 500 (Internal Server Error).
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDto> handleGenericException(HttpServletRequest request,
                                                                    Exception ex){
@@ -77,6 +80,7 @@ public class GlobalExceptionHandler {
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(errorResponseDto);
     }
+    // Handles request parameter type mismatches and returns HTTP 400 (Bad Request).
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponseDto> handleMethodArgumentTypeMismatchException(
             HttpServletRequest request,MethodArgumentTypeMismatchException ex
