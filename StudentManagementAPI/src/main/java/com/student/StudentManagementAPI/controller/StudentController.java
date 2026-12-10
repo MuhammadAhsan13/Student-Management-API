@@ -2,9 +2,12 @@ package com.student.StudentManagementAPI.controller;
 
 import com.student.StudentManagementAPI.dto.StudentCreateRequestDto;
 import com.student.StudentManagementAPI.dto.StudentResponseDto;
+import com.student.StudentManagementAPI.dto.StudentUpdateRequestDto;
+import com.student.StudentManagementAPI.dto.StudentUpdateResponseDto;
 import com.student.StudentManagementAPI.model.Student;
 import com.student.StudentManagementAPI.service.StudentService;
 import jakarta.validation.Valid;
+import org.apache.coyote.Response;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -43,5 +46,21 @@ public class StudentController {
     public ResponseEntity<Void> deleteStudent(@PathVariable Long id){
         studentService.deleteStudent(id);
        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<StudentUpdateResponseDto> updateStudent(@PathVariable Long id,
+                                                                  @RequestBody StudentUpdateRequestDto studentRequest){
+        StudentUpdateResponseDto responseDto = studentService.updateStudent(id,studentRequest);
+        return ResponseEntity.ok().body(responseDto);
+    }
+    @GetMapping("/search/name")
+    public ResponseEntity<List<StudentResponseDto>> findAllByName(@RequestParam String name){
+        List<StudentResponseDto> responseDtos = studentService.findAllByName(name);
+        return ResponseEntity.ok().body(responseDtos);
+    }
+    @GetMapping("/search/email")
+    public ResponseEntity<StudentResponseDto> findByEmail(@RequestParam String email){
+        StudentResponseDto responseDto = studentService.findByEmail(email);
+        return ResponseEntity.ok().body(responseDto);
     }
 }
