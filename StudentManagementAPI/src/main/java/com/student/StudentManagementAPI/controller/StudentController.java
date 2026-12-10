@@ -54,7 +54,7 @@ public class StudentController {
     }
     // Updates the details of an existing student.
     @PutMapping("/{id}")
-    public ResponseEntity<StudentUpdateResponseDto> updateStudent(@PathVariable Long id,
+    public ResponseEntity<StudentUpdateResponseDto> updateStudent(@Valid @PathVariable Long id,
                                                                   @RequestBody StudentUpdateRequestDto studentRequest){
         StudentUpdateResponseDto responseDto = studentService.updateStudent(id,studentRequest);
         return ResponseEntity.ok().body(responseDto);
