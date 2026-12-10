@@ -2,6 +2,8 @@ package com.student.StudentManagementAPI.service;
 
 import com.student.StudentManagementAPI.dto.StudentCreateRequestDto;
 import com.student.StudentManagementAPI.dto.StudentResponseDto;
+import com.student.StudentManagementAPI.dto.StudentUpdateRequestDto;
+import com.student.StudentManagementAPI.dto.StudentUpdateResponseDto;
 import com.student.StudentManagementAPI.exception.DuplicateResourceException;
 import com.student.StudentManagementAPI.exception.ResourceNotFoundException;
 import com.student.StudentManagementAPI.model.Student;
@@ -50,12 +52,32 @@ public class StudentService {
         }
         return studentResponse;
     }
-
+    public StudentUpdateResponseDto updateStudent(Long id, StudentUpdateRequestDto studentRequest){
+       Student student = studentRepository.findByIdAndDeletedFalse(id).
+                orElseThrow(() -> new ResourceNotFoundException("Student with id " + id + " does not exist"));
+       student.setName(studentRequest.getName());
+       student.setDepartment(studentRequest.getDepartment());
+       student.setAge(studentRequest.getAge());
+       student.setUpdatedAt(LocalDateTime.now());
+       studentRepository.save(student);
+       return mapToDto(student);
+    }
     public void deleteStudent(Long id){
        Student student = studentRepository.findById(id).
                 orElseThrow(() -> new ResourceNotFoundException("Student with id " + id + " does not exist"));
        // delete student permanently from database
        studentRepository.delete(student);
+    }
+    public List<StudentResponseDto> findAllByName(String name){
+        return studentRepository.findAllByNameContainingIgnoreCaseAndDeletedFalse(name)
+                .stream()
+                .map(this::mapEntityToDto)
+                .toList();
+    }
+    public StudentResponseDto findByEmail(String email){
+        Student student = studentRepository.findByEmailAndDeletedFalse(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Student with email " + email+ " does not exist"));
+        return mapEntityToDto(student);
     }
     // Map student -> Student Response DTO
     public StudentResponseDto mapEntityToDto(Student student){
@@ -65,6 +87,18 @@ public class StudentService {
         responseDto.setEmail(student.getEmail());
         responseDto.setAge(student.getAge());
         responseDto.setDepartment(student.getDepartment());
+        responseDto.setCreatedAt(student.getCreatedAt());
+
+        return responseDto;
+    }
+    public StudentUpdateResponseDto mapToDto(Student student){
+        StudentUpdateResponseDto responseDto = new StudentUpdateResponseDto();
+        responseDto.setName(student.getName());
+        responseDto.setAge(student.getAge());
+        responseDto.setDepartment(student.getDepartment());
+        responseDto.setUpdatedAt(student.getUpdatedAt());
+        responseDto.setId(student.getId());
+        responseDto.setEmail(student.getEmail());
         responseDto.setCreatedAt(student.getCreatedAt());
 
         return responseDto;
