@@ -20,6 +20,6 @@ public class StudentCreateRequestDto {
 
     @NotNull(message = "Age cannot be null")
     @Positive
-    @Min(value = 18 ,message = "Minimun 18 age is required")
+    @Min(value = 18 ,message = "Minimum 18 age is required")
     private Integer age;
 }
