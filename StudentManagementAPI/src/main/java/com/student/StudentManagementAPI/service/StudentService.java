@@ -21,6 +21,7 @@ public class StudentService {
         this.studentRepository = studentRepository;
     }
 
+    // Creates a new student after checking for duplicate email.
     public StudentResponseDto createStudent(StudentCreateRequestDto student){
         boolean email = studentRepository.existsByEmail(student.getEmail());
         if(email){
@@ -30,12 +31,14 @@ public class StudentService {
         studentRepository.save(saved);
         return mapEntityToDto(saved);
     }
+    // Retrieves a student by ID if the student is not soft-deleted.
     public StudentResponseDto getStudentById(Long id){
         Student student = studentRepository.findByIdAndDeletedFalse(id).
                 orElseThrow(() -> new ResourceNotFoundException("Student with id " + id + " is not exist"));
         return mapEntityToDto(student);
     }
-
+    /* Soft deletes a student by marking the deleted flag as true instead of
+    permanently removing the record. */
     public void softDelete(Long id){
        Student student = studentRepository.findByIdAndDeletedFalse(id).
                orElseThrow(() -> new ResourceNotFoundException("Student with id " + id + " does not exist"));
@@ -52,6 +55,7 @@ public class StudentService {
         }
         return studentResponse;
     }
+    // Retrieves all active students (excluding soft-deleted records) and converts them into response DTOs.
     public StudentUpdateResponseDto updateStudent(Long id, StudentUpdateRequestDto studentRequest){
        Student student = studentRepository.findByIdAndDeletedFalse(id).
                 orElseThrow(() -> new ResourceNotFoundException("Student with id " + id + " does not exist"));
@@ -62,18 +66,21 @@ public class StudentService {
        studentRepository.save(student);
        return mapToDto(student);
     }
+    // Permanently deletes a student from the database by their ID.
     public void deleteStudent(Long id){
        Student student = studentRepository.findById(id).
                 orElseThrow(() -> new ResourceNotFoundException("Student with id " + id + " does not exist"));
        // delete student permanently from database
        studentRepository.delete(student);
     }
+    // Searches for active students by name (case-insensitive partial match) and returns them as response DTOs.
     public List<StudentResponseDto> findAllByName(String name){
         return studentRepository.findAllByNameContainingIgnoreCaseAndDeletedFalse(name)
                 .stream()
                 .map(this::mapEntityToDto)
                 .toList();
     }
+    // Retrieves an active student by email and converts the entity into a response DTO.
     public StudentResponseDto findByEmail(String email){
         Student student = studentRepository.findByEmailAndDeletedFalse(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Student with email " + email+ " does not exist"));
@@ -91,6 +98,7 @@ public class StudentService {
 
         return responseDto;
     }
+    // Map student -> Update Student response DTO
     public StudentUpdateResponseDto mapToDto(Student student){
         StudentUpdateResponseDto responseDto = new StudentUpdateResponseDto();
         responseDto.setName(student.getName());
@@ -103,7 +111,7 @@ public class StudentService {
 
         return responseDto;
     }
-
+    // Map DTO -> Student
     public Student mapDtoToEntity(StudentCreateRequestDto requestDto){
         Student student = new Student();
         student.setName(requestDto.getName());
